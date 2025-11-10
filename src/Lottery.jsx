@@ -17,20 +17,20 @@ function Lottery({ onBack }) {
   const [showProgressController, setShowProgressController] = useState(false) // 是否显示进度控制器
   const [currentProgress, setCurrentProgress] = useState(0) // 当前进度（0-8）
 
-  // 8个礼物格子
   const gifts = [
-    { id: 1, name: '💍 钻戒', color: '#ffd700' },
-    { id: 2, name: '💎 项链', color: '#ff69b4' },
-    { id: 3, name: '👗 裙子', color: '#9370db' },
-    { id: 4, name: '🍫 巧克力', color: '#8b4513' },
-    { id: 5, name: '🌹 玫瑰', color: '#ff1493' },
-    { id: 6, name: '🎁 惊喜', color: '#32cd32' },
-    { id: 7, name: '💄 口红', color: '#dc143c' },
-    { id: 8, name: '🧴 护肤品', color: '#00ced1' }
+    { id: 1, name: '💌', color: '#ff1493' },
+    { id: 2, name: '🎂', color: '#ffa500' },  
+    { id: 3, name: '📓', color: '#8b4513' }, 
+    { id: 4, name: '🌹', color: '#ff69b4' }, 
+    { id: 5, name: '🎁', color: '#9370db' },
+    { id: 6, name: '🎧', color: '#32cd32' },
+    { id: 7, name: '🎫', color: '#ffd700' }, 
+    { id: 8, name: '💰', color: '#dc143c' }, 
   ]
 
-  // 伪随机抽奖顺序：3 8 4 1 5 7 6 2 (对应的索引：2, 7, 3, 0, 4, 6, 5, 1)
+  // 抽奖顺序：按id顺序 3,8,4,1,5,7,6,2 (对应的索引：2, 7, 3, 0, 4, 6, 5, 1)
   const lotteryOrder = [2, 7, 3, 0, 4, 6, 5, 1]
+
 
   // 题目数据 - 只有选择题
   const generateQuizQuestions = () => [
