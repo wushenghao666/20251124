@@ -20,6 +20,12 @@
   margin-bottom: 2rem;
 }
 
+.header-controls {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
 .back-button {
   background: rgba(255, 255, 255, 0.2);
   border: 2px solid rgba(255, 255, 255, 0.3);
@@ -228,12 +234,17 @@
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
 }
 
-.result-hint {
-  color: #666;
-  font-size: 1rem;
-  margin-bottom: 1rem;
-  font-weight: bold;
+.result-message {
+  color: #555;
+  font-size: 0.95rem;
+  margin: 1rem 0;
+  line-height: 1.5;
   text-align: center;
+  font-style: italic;
+  padding: 0 1rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(5px);
 }
 
 .quiz-button {
@@ -596,6 +607,34 @@
   opacity: 1;
   transform: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.music-toggle-button {
+  background: rgba(108, 117, 125, 0.3);
+  border: 1px solid rgba(108, 117, 125, 0.2);
+  border-radius: 15px;
+  padding: 0.3rem 0.8rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+  font-weight: normal;
+  cursor: pointer;
+  box-shadow: none;
+  transition: all 0.3s ease;
+  opacity: 0.6;
+}
+
+.music-toggle-button:hover {
+  background: rgba(108, 117, 125, 0.5);
+  color: rgba(255, 255, 255, 0.9);
+  opacity: 1;
+  transform: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.music-toggle-button.active {
+  background: rgba(40, 167, 69, 0.3);
+  border-color: rgba(40, 167, 69, 0.4);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .progress-controller {

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import './Lottery.css'
 
@@ -12,6 +12,83 @@ function Lottery({ onBack }) {
   const [showProgressController, setShowProgressController] = useState(false) // 是否显示进度控制器
   const [currentProgress, setCurrentProgress] = useState(0) // 当前进度（0-8）
   const [showFireworks, setShowFireworks] = useState(false) // 是否显示烟花
+  const [isMusicPlaying, setIsMusicPlaying] = useState(true) // 是否播放音乐
+  const [musicVolume, setMusicVolume] = useState(0.3) // 音乐音量
+  const audioContextRef = useRef(null) // 音频上下文引用
+
+  // 初始化音频上下文
+  useEffect(() => {
+    try {
+      audioContextRef.current = new (window.AudioContext || window.webkitAudioContext)()
+    } catch (error) {
+      console.warn('Web Audio API not supported:', error)
+    }
+
+    return () => {
+      if (audioContextRef.current) {
+        audioContextRef.current.close()
+      }
+    }
+  }, [])
+
+  // 播放音效的辅助函数
+  const playTone = (frequency, duration, type = 'sine', volume = 0.3) => {
+    if (!audioContextRef.current) return
+
+    try {
+      const oscillator = audioContextRef.current.createOscillator()
+      const gainNode = audioContextRef.current.createGain()
+
+      oscillator.connect(gainNode)
+      gainNode.connect(audioContextRef.current.destination)
+
+      oscillator.frequency.setValueAtTime(frequency, audioContextRef.current.currentTime)
+      oscillator.type = type
+
+      gainNode.gain.setValueAtTime(0, audioContextRef.current.currentTime)
+      gainNode.gain.linearRampToValueAtTime(volume, audioContextRef.current.currentTime + 0.01)
+      gainNode.gain.exponentialRampToValueAtTime(0.001, audioContextRef.current.currentTime + duration)
+
+      oscillator.start(audioContextRef.current.currentTime)
+      oscillator.stop(audioContextRef.current.currentTime + duration)
+    } catch (error) {
+      console.warn('Failed to play tone:', error)
+    }
+  }
+
+  // 播放庆祝音效
+  const playCelebrationSound = () => {
+    if (!isMusicPlaying) return
+
+    // 播放欢快的音阶
+    const notes = [523, 659, 784, 1047] // C5, E5, G5, C6
+    notes.forEach((freq, index) => {
+      setTimeout(() => playTone(freq, 0.3, 'sine', musicVolume), index * 150)
+    })
+  }
+
+  // 播放抽奖音效
+  const playLotterySound = () => {
+    if (!isMusicPlaying) return
+
+    // 播放快速的上升音效
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => {
+        const freq = 400 + i * 50
+        playTone(freq, 0.1, 'square', musicVolume * 0.5)
+      }, i * 100)
+    }
+  }
+
+  // 切换音乐播放状态
+  const toggleMusic = () => {
+    setIsMusicPlaying(!isMusicPlaying)
+  }
+
+  // 更新音乐按钮的类名
+  const getMusicButtonClass = () => {
+    return `music-toggle-button ${isMusicPlaying ? 'active' : ''}`
+  }
 
   const gifts = [
     { id: 1, name: '💌', color: '#ff1493' },
@@ -27,6 +104,18 @@ function Lottery({ onBack }) {
   // 抽奖顺序：按id顺序 3,8,4,1,5,7,6,2 (对应的索引：2, 7, 3, 0, 4, 6, 5, 1)
   const lotteryOrder = [2, 7, 3, 0, 4, 6, 5, 1]
 
+  // 礼物祝福语
+  const giftMessages = {
+    1: "💌 永远温暖而真挚",
+    2: "🎂 愿你的人生甜甜蜜蜜",
+    3: "📓 2026, 成为一个J人",
+    4: "🌹 绽放你的美丽与优雅",
+    5: "🔞 新的战斗武器",
+    6: "🎧 愿你能聆听生活中的每一个美好旋律，感受每一次心跳的节奏。",
+    7: "🎫 抽奖的快乐",
+    8: "🧧 满满的祝福和好运"
+  }
+
 
 
   // 领取礼物
@@ -41,6 +130,9 @@ function Lottery({ onBack }) {
     // 触发烟花庆祝效果
     setShowFireworks(true)
     setTimeout(() => setShowFireworks(false), 3000) // 3秒后隐藏烟花
+
+    // 播放庆祝音效
+    playCelebrationSound()
   }
 
   // 抽奖逻辑
@@ -54,6 +146,9 @@ function Lottery({ onBack }) {
     setIsSpinning(true)
     setSelectedIndex(null)
     setCurrentStep(1) // 开始闪烁阶段
+
+    // 播放抽奖音效
+    playLotterySound()
 
     // 第一阶段：快速闪烁剩余的未翻开格子 (2秒)
     let flashCount = 0
@@ -105,6 +200,7 @@ function Lottery({ onBack }) {
       setSelectedIndex(null)
       setShowResult(false)
       setShowFireworks(false)
+      setIsMusicPlaying(true)
       setCurrentStep(0)
     } else {
       // 设置到指定进度
@@ -117,6 +213,7 @@ function Lottery({ onBack }) {
       setSelectedIndex(null)
       setShowResult(false)
       setShowFireworks(false)
+      setIsMusicPlaying(true)
       setCurrentStep(0)
     }
   }
@@ -147,14 +244,24 @@ function Lottery({ onBack }) {
           ← 返回
         </motion.button>
         <h1 className="lottery-title">🎁 生日礼物抽奖 🎁</h1>
-        <motion.button
-          className="progress-toggle-button"
-          onClick={() => setShowProgressController(!showProgressController)}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          ⚙️ 进度控制
-        </motion.button>
+        <div className="header-controls">
+          <motion.button
+            className={getMusicButtonClass()}
+            onClick={toggleMusic}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            {isMusicPlaying ? '🔊' : '🔇'} 音效
+          </motion.button>
+          <motion.button
+            className="progress-toggle-button"
+            onClick={() => setShowProgressController(!showProgressController)}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            ⚙️ 进度控制
+          </motion.button>
+        </div>
       </div>
 
       {/* 进度控制器 */}
@@ -289,6 +396,9 @@ function Lottery({ onBack }) {
                   style={{ color: gifts[selectedIndex].color }}
                 >
                   {gifts[selectedIndex].name}
+                </div>
+                <div className="result-message">
+                  {giftMessages[gifts[selectedIndex].id]}
                 </div>
                 <motion.button
                   className="claim-button"
