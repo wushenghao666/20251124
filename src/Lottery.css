@@ -690,3 +690,30 @@
   background: linear-gradient(135deg, #218838, #1ca085);
 }
 
+/* 烟花庆祝效果 */
+.fireworks-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.firework-particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.firework-star {
+  position: absolute;
+  font-size: 2rem;
+  pointer-events: none;
+  z-index: 1001;
+}
+

@@ -11,6 +11,7 @@ function Lottery({ onBack }) {
   const [lotteryCount, setLotteryCount] = useState(0) // 抽奖次数计数器
   const [showProgressController, setShowProgressController] = useState(false) // 是否显示进度控制器
   const [currentProgress, setCurrentProgress] = useState(0) // 当前进度（0-8）
+  const [showFireworks, setShowFireworks] = useState(false) // 是否显示烟花
 
   const gifts = [
     { id: 1, name: '💌', color: '#ff1493' },
@@ -36,6 +37,10 @@ function Lottery({ onBack }) {
     setShowResult(false)
     setSelectedIndex(null)
     setCurrentStep(0)
+
+    // 触发烟花庆祝效果
+    setShowFireworks(true)
+    setTimeout(() => setShowFireworks(false), 3000) // 3秒后隐藏烟花
   }
 
   // 抽奖逻辑
@@ -99,6 +104,7 @@ function Lottery({ onBack }) {
       setRevealedCards([])
       setSelectedIndex(null)
       setShowResult(false)
+      setShowFireworks(false)
       setCurrentStep(0)
     } else {
       // 设置到指定进度
@@ -110,6 +116,7 @@ function Lottery({ onBack }) {
       setRevealedCards(revealedIndices)
       setSelectedIndex(null)
       setShowResult(false)
+      setShowFireworks(false)
       setCurrentStep(0)
     }
   }
@@ -325,6 +332,74 @@ function Lottery({ onBack }) {
           </motion.div>
         ))}
       </div>
+
+      {/* 烟花庆祝效果 */}
+      <AnimatePresence>
+        {showFireworks && (
+          <div className="fireworks-container">
+            {[...Array(50)].map((_, i) => {
+              const colors = ['#ff1493', '#ff69b4', '#ffd700', '#32cd32', '#9370db', '#ff4500', '#00ced1', '#ff6347']
+              const angle = (i / 50) * Math.PI * 2 // 均匀分布在圆周上
+              const distance = 100 + Math.random() * 150 // 距离中心100-250px
+              const delay = Math.random() * 0.5 // 随机延迟0-0.5秒
+
+              return (
+                <motion.div
+                  key={`firework-${i}`}
+                  className="firework-particle"
+                  initial={{
+                    x: window.innerWidth / 2,
+                    y: window.innerHeight / 2,
+                    scale: 0,
+                    opacity: 1
+                  }}
+                  animate={{
+                    x: window.innerWidth / 2 + Math.cos(angle) * distance,
+                    y: window.innerHeight / 2 + Math.sin(angle) * distance,
+                    scale: [0, 1.5, 0],
+                    opacity: [1, 1, 0]
+                  }}
+                  transition={{
+                    duration: 2,
+                    delay: delay,
+                    ease: "easeOut"
+                  }}
+                  style={{
+                    backgroundColor: colors[i % colors.length],
+                    boxShadow: `0 0 10px ${colors[i % colors.length]}`
+                  }}
+                />
+              )
+            })}
+            {/* 星星粒子 */}
+            {[...Array(20)].map((_, i) => (
+              <motion.div
+                key={`star-${i}`}
+                className="firework-star"
+                initial={{
+                  x: window.innerWidth / 2 + (Math.random() - 0.5) * 400,
+                  y: window.innerHeight / 2 + (Math.random() - 0.5) * 400,
+                  scale: 0,
+                  opacity: 0,
+                  rotate: 0
+                }}
+                animate={{
+                  scale: [0, 1, 0],
+                  opacity: [0, 1, 0],
+                  rotate: [0, 180, 360]
+                }}
+                transition={{
+                  duration: 1.5,
+                  delay: Math.random() * 0.8,
+                  ease: "easeInOut"
+                }}
+              >
+                {['⭐', '✨', '💫', '🌟'][Math.floor(Math.random() * 4)]}
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </AnimatePresence>
 
     </motion.div>
   )
