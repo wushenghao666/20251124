@@ -8,11 +8,6 @@ function Lottery({ onBack }) {
   const [showResult, setShowResult] = useState(false)
   const [currentStep, setCurrentStep] = useState(0) // 0: 未开始, 1: 闪烁阶段, 2: 最终选中
   const [revealedCards, setRevealedCards] = useState([]) // 已翻开的卡牌索引
-  const [showQuiz, setShowQuiz] = useState(false) // 是否显示答题界面
-  const [quizQuestions, setQuizQuestions] = useState([]) // 答题题目列表
-  const [currentQuizIndex, setCurrentQuizIndex] = useState(0) // 当前答题索引
-  const [quizAnswers, setQuizAnswers] = useState({}) // 用户答案
-  const [quizCompleted, setQuizCompleted] = useState(false) // 是否完成答题
   const [lotteryCount, setLotteryCount] = useState(0) // 抽奖次数计数器
   const [showProgressController, setShowProgressController] = useState(false) // 是否显示进度控制器
   const [currentProgress, setCurrentProgress] = useState(0) // 当前进度（0-8）
@@ -22,54 +17,26 @@ function Lottery({ onBack }) {
     { id: 2, name: '🎂', color: '#ffa500' },  
     { id: 3, name: '📓', color: '#8b4513' }, 
     { id: 4, name: '🌹', color: '#ff69b4' }, 
-    { id: 5, name: '🎁', color: '#9370db' },
+    { id: 5, name: '🔞', color: '#9370db' },
     { id: 6, name: '🎧', color: '#32cd32' },
     { id: 7, name: '🎫', color: '#ffd700' }, 
-    { id: 8, name: '💰', color: '#dc143c' }, 
+    { id: 8, name: '🧧', color: '#dc143c' }, 
   ]
 
   // 抽奖顺序：按id顺序 3,8,4,1,5,7,6,2 (对应的索引：2, 7, 3, 0, 4, 6, 5, 1)
   const lotteryOrder = [2, 7, 3, 0, 4, 6, 5, 1]
 
 
-  // 题目数据 - 只有选择题
-  const generateQuizQuestions = () => [
-    {
-      id: 1,
-      type: 'choice',
-      question: "我们第一次见面是在哪里？",
-      options: ["A. 图书馆", "B. 操场", "C. 食堂", "D. 教室"],
-      correctAnswer: "D"
-    },
-    {
-      id: 2,
-      type: 'choice',
-      question: "我最喜欢吃什么水果？",
-      options: ["A. 苹果", "B. 香蕉", "C. 橙子", "D. 葡萄"],
-      correctAnswer: "A"
-    },
-    {
-      id: 3,
-      type: 'choice',
-      question: "我们认识多久了？",
-      options: ["A. 1年", "B. 2年", "C. 3年", "D. 更久"],
-      correctAnswer: "D"
-    },
-    {
-      id: 4,
-      type: 'choice',
-      question: "我最喜欢什么季节？",
-      options: ["A. 春天", "B. 夏天", "C. 秋天", "D. 冬天"],
-      correctAnswer: "C"
-    },
-    {
-      id: 5,
-      type: 'choice',
-      question: "我最喜欢的颜色是什么？",
-      options: ["A. 红色", "B. 蓝色", "C. 绿色", "D. 紫色"],
-      correctAnswer: "B"
-    }
-  ]
+
+  // 领取礼物
+  const claimGift = () => {
+    if (selectedIndex === null) return
+
+    setRevealedCards(prev => [...prev, selectedIndex])
+    setShowResult(false)
+    setSelectedIndex(null)
+    setCurrentStep(0)
+  }
 
   // 抽奖逻辑
   const startLottery = () => {
@@ -80,7 +47,6 @@ function Lottery({ onBack }) {
     if (unrevealedCards.length === 0) return // 所有卡牌都已翻开
 
     setIsSpinning(true)
-    setShowResult(false)
     setSelectedIndex(null)
     setCurrentStep(1) // 开始闪烁阶段
 
@@ -108,71 +74,18 @@ function Lottery({ onBack }) {
 
         setSelectedIndex(finalIndex)
 
-        // 短暂延迟后显示结果并开始答题
+        // 短暂延迟后显示结果
         setTimeout(() => {
           setIsSpinning(false)
           setShowResult(true)
-          // 不直接翻开卡牌，等待答题完成
         }, 500)
       }
     }, 125) // 每125ms闪烁一次
   }
 
-  // 开始答题（抽奖完成后）
-  const startQuiz = () => {
-    if (showQuiz || selectedIndex === null) return
-
-    // 随机选择3道题目
-    const allQuestions = generateQuizQuestions()
-    const shuffled = allQuestions.sort(() => 0.5 - Math.random())
-    const selectedQuestions = shuffled.slice(0, 3)
-
-    setQuizQuestions(selectedQuestions)
-    setCurrentQuizIndex(0)
-    setQuizAnswers({})
-    setQuizCompleted(false)
-    setShowQuiz(true)
-    setShowResult(false) // 隐藏抽奖结果，开始答题
-  }
 
 
-  // 领取礼物（答题完成后）
-  const claimGift = () => {
-    if (!quizCompleted || selectedIndex === null) return
 
-    // 检查是否全部答对
-    const allCorrect = quizQuestions.every(question =>
-      quizAnswers[question.id]?.correct
-    )
-
-    if (allCorrect) {
-      // 全部答对，领取礼物
-      setRevealedCards(prev => [...prev, selectedIndex])
-      setShowQuiz(false)
-      setQuizQuestions([])
-      setCurrentQuizIndex(0)
-      setQuizAnswers({})
-      setQuizCompleted(false)
-      setSelectedIndex(null)
-      setCurrentStep(0)
-    } else {
-      // 有题目答错，重新答题
-      alert('需要全部答对才能领取礼物，请重新答题！')
-      setCurrentQuizIndex(0)
-      setQuizAnswers({})
-      setQuizCompleted(false)
-    }
-  }
-
-  // 关闭答题界面
-  const closeQuiz = () => {
-    setShowQuiz(false)
-    setQuizQuestions([])
-    setCurrentQuizIndex(0)
-    setQuizAnswers({})
-    setQuizCompleted(false)
-    setShowResult(true) // 重新显示抽奖结果
-  }
 
   // 进度控制函数
   const setProgress = (progress) => {
@@ -186,11 +99,6 @@ function Lottery({ onBack }) {
       setRevealedCards([])
       setSelectedIndex(null)
       setShowResult(false)
-      setShowQuiz(false)
-      setQuizQuestions([])
-      setCurrentQuizIndex(0)
-      setQuizAnswers({})
-      setQuizCompleted(false)
       setCurrentStep(0)
     } else {
       // 设置到指定进度
@@ -202,7 +110,6 @@ function Lottery({ onBack }) {
       setRevealedCards(revealedIndices)
       setSelectedIndex(null)
       setShowResult(false)
-      setShowQuiz(false)
       setCurrentStep(0)
     }
   }
@@ -349,9 +256,9 @@ function Lottery({ onBack }) {
             {isSpinning
               ? '🎯 抽奖中...'
               : revealedCards.length >= gifts.length
-                ? '🎉 全都翻开了！'
+                ? '🎉 全翻开了！'
                 : showResult
-                  ? '🎯 请先答题'
+                  ? '🎯 请领取礼物'
                   : '🎁 抽奖'
             }
           </motion.button>
@@ -376,21 +283,19 @@ function Lottery({ onBack }) {
                 >
                   {gifts[selectedIndex].name}
                 </div>
-                <div className="result-hint">
-                  🎓 需要答题才能领取礼物
-                </div>
                 <motion.button
-                  className="quiz-button"
-                  onClick={startQuiz}
+                  className="claim-button"
+                  onClick={claimGift}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  开始答题 🎯
+                  领取礼物 💝
                 </motion.button>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
+
       </div>
 
       {/* 装饰粒子 */}
@@ -421,151 +326,6 @@ function Lottery({ onBack }) {
         ))}
       </div>
 
-      {/* 答题界面 */}
-      <AnimatePresence>
-        {showQuiz && quizQuestions.length > 0 && (
-          <motion.div
-            className="quiz-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <motion.div
-              className="quiz-modal"
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 200 }}
-            >
-              <div className="quiz-header">
-                <h2>🎓 答题领取礼物</h2>
-                <div className="quiz-progress">
-                  {currentQuizIndex + 1} / {quizQuestions.length}
-                </div>
-                <button className="close-quiz" onClick={closeQuiz}>×</button>
-              </div>
-
-              <div className="quiz-content">
-                {!quizCompleted ? (
-                  // 答题中
-                  <>
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={currentQuizIndex}
-                        initial={{ opacity: 0, x: 50 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -50 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <div className="question">
-                          {quizQuestions[currentQuizIndex].question}
-                        </div>
-
-                        {/* 选择题 */}
-                        <div className="options">
-                          {quizQuestions[currentQuizIndex].options.map((option, index) => {
-                            const questionId = quizQuestions[currentQuizIndex].id
-                            const isSelected = quizAnswers[questionId]?.answer === option.charAt(0)
-                            const isAnswered = quizAnswers[questionId] !== undefined
-                            const isCorrectOption = option.charAt(0) === quizQuestions[currentQuizIndex].correctAnswer
-
-                            return (
-                              <motion.button
-                                key={index}
-                                className={`option-button ${
-                                  isSelected ? 'selected' : ''
-                                } ${
-                                  isSelected && isAnswered ? (
-                                    quizAnswers[questionId].correct ? 'correct' : 'wrong'
-                                  ) : ''
-                                } ${
-                                  !isSelected && isAnswered && isCorrectOption ? 'correct-answer' : ''
-                                }`}
-                                onClick={() => {
-                                  if (isAnswered) return
-                                  const selectedAnswer = option.charAt(0)
-                                  const currentQuestion = quizQuestions[currentQuizIndex]
-                                  const isCorrect = selectedAnswer === currentQuestion.correctAnswer
-
-                                  console.log('选择题检查:', selectedAnswer, 'vs', currentQuestion.correctAnswer, '结果:', isCorrect)
-
-                                  setQuizAnswers(prev => ({
-                                    ...prev,
-                                    [questionId]: { answer: selectedAnswer, correct: isCorrect }
-                                  }))
-
-                                  // 自动进入下一题或完成答题
-                                  if (currentQuizIndex < quizQuestions.length - 1) {
-                                    setTimeout(() => {
-                                      setCurrentQuizIndex(prev => prev + 1)
-                                    }, 1500)
-                                  } else {
-                                    setTimeout(() => {
-                                      setQuizCompleted(true)
-                                    }, 1500)
-                                  }
-                                }}
-                                whileHover={{ scale: isAnswered ? 1 : 1.02 }}
-                                whileTap={{ scale: isAnswered ? 1 : 0.98 }}
-                                disabled={isAnswered}
-                              >
-                                {option}
-                                {isSelected && isAnswered && (
-                                  <span className="answer-icon">
-                                    {quizAnswers[questionId].correct ? '✅' : '❌'}
-                                  </span>
-                                )}
-                                {!isSelected && isAnswered && isCorrectOption && (
-                                  <span className="answer-icon">
-                                    ✅
-                                  </span>
-                                )}
-                              </motion.button>
-                            )
-                          })}
-                        </div>
-                      </motion.div>
-                    </AnimatePresence>
-                  </>
-                ) : (
-                  // 答题完成
-                  <motion.div
-                    className="quiz-completed"
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: "spring", stiffness: 300 }}
-                  >
-                    <div className="completion-icon">🎉</div>
-                    <h3>答题完成！</h3>
-
-                    <div className="quiz-summary">
-                      {quizQuestions.map((question, index) => (
-                        <div key={question.id} className="summary-item">
-                          <span className="question-number">第{index + 1}题:</span>
-                          <span className={`answer-status ${
-                            quizAnswers[question.id]?.correct ? 'correct' : 'wrong'
-                          }`}>
-                            {quizAnswers[question.id]?.correct ? '✅ 正确' : '❌ 错误'}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <motion.button
-                      className="claim-button"
-                      onClick={claimGift}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      领取礼物 💝
-                    </motion.button>
-                  </motion.div>
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </motion.div>
   )
 }
