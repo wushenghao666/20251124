@@ -60,7 +60,7 @@ function HomePage({
           transition={{ duration: 1, delay: 1 }}
         >
           <p>亲爱的宝贝，</p>
-          <p>今天是你的生日，愿你永远快乐，心想事成！</p>
+          <p>后天是你的生日，愿你永远快乐！</p>
           <p>我爱你 ❤️</p>
         </motion.div>
 

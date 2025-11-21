@@ -179,3 +179,138 @@
   z-index: 5;
 }
 
+/* 移动端响应式设计 */
+@media (max-width: 768px) {
+  .container {
+    padding: 15px;
+    max-width: 100%;
+  }
+
+  /* 标题移动端适配 */
+  .title {
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* 祝福信息移动端适配 */
+  .message {
+    font-size: 1.2rem;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  /* 蛋糕移动端适配 */
+  .cake {
+    width: 150px;
+    height: 112.5px;
+    margin: 1.5rem auto;
+  }
+
+  .cake-base {
+    height: 30px;
+  }
+
+  .cake-middle {
+    bottom: 30px;
+    height: 37.5px;
+  }
+
+  .cake-top {
+    bottom: 67.5px;
+    height: 30px;
+  }
+
+  /* 蜡烛移动端适配 */
+  .candle {
+    width: 3px;
+    height: 22.5px;
+    left: 43.5%;
+  }
+
+  .flame {
+    width: 6px;
+    height: 9px;
+    left: -1.5px;
+    top: -6px;
+  }
+
+  /* 提示文字移动端适配 */
+  .instruction {
+    font-size: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  /* 礼物移动端适配 */
+  .gift {
+    font-size: 3rem;
+    margin: 1.5rem 0;
+  }
+
+  /* 音乐按钮移动端适配 */
+  .music-button {
+    padding: 0.8rem 1.5rem;
+    font-size: 1rem;
+  }
+
+  /* 星星装饰移动端适配 */
+  .star {
+    font-size: 1.5rem;
+  }
+
+  /* 漂浮心形移动端适配 */
+  .floating-heart {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .title {
+    font-size: 2rem;
+  }
+
+  .message {
+    font-size: 1.1rem;
+    padding: 1.2rem;
+  }
+
+  .cake {
+    width: 120px;
+    height: 90px;
+  }
+
+  .cake-base {
+    height: 24px;
+  }
+
+  .cake-middle {
+    bottom: 24px;
+    height: 30px;
+  }
+
+  .cake-top {
+    bottom: 54px;
+    height: 24px;
+  }
+
+  .candle {
+    width: 2.4px;
+    height: 18px;
+    left: 44%;
+  }
+
+  .flame {
+    width: 4.8px;
+    height: 7.2px;
+    left: -1.2px;
+    top: -4.8px;
+  }
+
+  .gift {
+    font-size: 2.5rem;
+  }
+
+  .instruction {
+    font-size: 0.9rem;
+  }
+}
+
