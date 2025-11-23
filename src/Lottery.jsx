@@ -92,7 +92,7 @@ function Lottery({ onBack }) {
 
   const gifts = [
     { id: 1, name: '💌', color: '#ff1493' },
-    { id: 2, name: '🎂', color: '#ffa500' },  
+    { id: 2, name: '🎾', color: '#ffa500' },  
     { id: 3, name: '📓', color: '#8b4513' }, 
     { id: 4, name: '🌹', color: '#ff69b4' }, 
     { id: 5, name: '🔞', color: '#9370db' },
@@ -107,7 +107,7 @@ function Lottery({ onBack }) {
   // 礼物祝福语
   const giftMessages = {
     1: "💌 永远温暖而真挚",
-    2: "🎂 愿你的人生甜甜蜜蜜",
+    2: "🎾 最初的起点",
     3: "📓 2026, 成为一个J人",
     4: "🌹 绽放你的美丽与优雅",
     5: "🔞 新的战斗武器",
