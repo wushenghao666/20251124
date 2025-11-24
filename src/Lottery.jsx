@@ -91,29 +91,29 @@ function Lottery({ onBack }) {
   }
 
   const gifts = [
-    { id: 1, name: '💌', color: '#ff1493' },
-    { id: 2, name: '🎾', color: '#ffa500' },  
-    { id: 3, name: '📓', color: '#8b4513' }, 
-    { id: 4, name: '🌹', color: '#ff69b4' }, 
-    { id: 5, name: '🔞', color: '#9370db' },
-    { id: 6, name: '🧧', color: '#32cd32' },
+    { id: 1, name: '🎾', color: '#ff1493' },
+    { id: 2, name: '💌', color: '#ffa500' },  
+    { id: 3, name: '🎁', color: '#8b4513' }, 
+    { id: 4, name: '🧧', color: '#ff69b4' }, 
+    { id: 5, name: '🌹', color: '#9370db' },
+    { id: 6, name: '🔞', color: '#32cd32' },
     { id: 7, name: '🎫', color: '#ffd700' }, 
-    { id: 8, name: '🎁', color: '#dc143c' }, 
+    { id: 8, name: '📓', color: '#dc143c' }, 
   ]
 
   // 抽奖顺序：按id顺序 3,8,4,1,5,7,6,2 (对应的索引：2, 7, 3, 0, 4, 6, 5, 1)
-  const lotteryOrder = [2, 7, 3, 0, 4, 6, 5, 1]
+  const lotteryOrder = [7, 1, 6, 4, 5, 2, 3, 0]
 
   // 礼物祝福语
   const giftMessages = {
-    1: "💌 永远温暖而真挚",
-    2: "🎾 最初的起点",
-    3: "📓 2026, 成为一个J人",
-    4: "🌹 绽放你的美丽与优雅",
-    5: "🔞 新的战斗武器",
-    6: "🧧 满满的祝福和好运",
+    2: "💌 永远温暖而真挚",
+    1: "🎾 最初的起点",
+    8: "📓 2026, 成为一个J人",
+    5: "🌹 绽放你的美丽与优雅",
+    6: "🔞 新的战斗武器",
+    4: "🧧 满满的祝福和好运",
     7: "🎫 抽奖的快乐",
-    8: "🎁 聊天最爱用"
+    3: "🎁 聊天最爱用"
   }
 
 
